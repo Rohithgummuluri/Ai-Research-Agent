@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Research Agent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow">GENERATIVE AI · RESEARCH WORKSPACE</div>
+      <h1>AI Research Agent</h1>
+      <p>Summarize your notes or explore a topic using web and book sources.</p>
+    </header>
+
+    <section class="panel">
+      <form method="post" enctype="multipart/form-data">
+        <label for="query">What would you like to understand?</label>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="text" {% if mode != 'research' %}checked{% endif %}> Summarize my text</label>
+          <label><input type="radio" name="mode" value="research" {% if mode == 'research' %}checked{% endif %}> Research a topic (web + books)</label>
+        </div>
+        <textarea id="query" name="query" maxlength="12000" placeholder="Enter your text or research question...">{{ query }}</textarea>
+        <label for="pdf_file">Or upload a PDF document</label>
+<input
+    type="file"
+    id="pdf_file"
+    name="pdf_file"
+    accept=".pdf,application/pdf"
+>
+        <div class="form-foot">
+          <span>Your API keys stay on the server.</span>
+          <button type="submit">Analyze content →</button>
+        </div>
+      </form>
+    </section>
+
+    {% if error %}
+      <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      <section class="report">
+        <div class="report-head"><span class="eyebrow">ANALYSIS COMPLETE</span><button type="button" class="secondary" onclick="copyReport()">Copy report</button></div>
+        <h2>Your research brief</h2>
+        <article id="reportContent">
+          <h3>Executive summary</h3>
+          <p>{{ result.summary }}</p>
+
+          {% if result.key_points %}
+          <h3>Key highlights</h3>
+          <ul>{% for point in result.key_points %}<li>{{ point }}</li>{% endfor %}</ul>
+          {% endif %}
+
+          {% if result.keywords %}
+          <h3>Important keywords</h3>
+          <p class="keywords">{{ result.keywords | join(' · ') }}</p>
+          {% endif %}
+
+          {% if result.insights %}
+          <h3>Research insights</h3>
+          <ul>{% for insight in result.insights %}<li>{{ insight }}</li>{% endfor %}</ul>
+          {% endif %}
+
+          {% if result.sources %}
+          <h3>Sources</h3>
+          <ol class="sources">
+            {% for source in result.sources %}
+            <li>
+              <span class="source-type">{{ source.source }}</span>
+              {% if source.url %}<a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+              {% else %}<strong>{{ source.title }}</strong>{% endif %}
+              {% if source.snippet %}<p>{{ source.snippet }}</p>{% endif %}
+            </li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+        </article>
+      </section>
+    {% endif %}
+    <footer>Built with Flask · OpenRouter AI · Serper Web Search · Google Books </footer>
+  </main>
+  <script>
+    function copyReport() {
+      const text = document.getElementById("reportContent")?.innerText || "";
+      navigator.clipboard.writeText(text).then(() => alert("Report copied."));
+    }
+  </script>
+</body>
+</html>
